@@ -1,0 +1,600 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>EduVision Analytics</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+<script src="https://cdn.amcharts.com/lib/5/index.js"></script>
+<script src="https://cdn.amcharts.com/lib/5/xy.js"></script>
+<script src="https://cdn.amcharts.com/lib/5/percent.js"></script>
+<script src="https://cdn.amcharts.com/lib/5/themes/Animated.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+
+<style>
+
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+}
+
+body{
+    font-family:'Poppins',sans-serif;
+    background:linear-gradient(135deg,#f8fafc,#eef2ff);
+    color:#111827;
+}
+
+.wrapper{
+    display:flex;
+    min-height:100vh;
+}
+
+.sidebar{
+    width:280px;
+    background:linear-gradient(180deg,#312e81,#4f46e5);
+    color:white;
+    padding:30px 25px;
+    position:fixed;
+    height:100vh;
+}
+
+.logo{
+    font-size:30px;
+    font-weight:700;
+    margin-bottom:40px;
+}
+
+.logo span{
+    color:#c4b5fd;
+}
+
+.sidebar h3{
+    margin-bottom:20px;
+    font-size:18px;
+}
+
+.filter-group{
+    margin-bottom:25px;
+}
+
+.filter-group label{
+    display:block;
+    margin-bottom:10px;
+    font-size:14px;
+}
+
+.filter-group select{
+    width:100%;
+    padding:12px;
+    border:none;
+    border-radius:12px;
+    background:#4338ca;
+    color:white;
+    font-size:14px;
+}
+
+.main{
+    margin-left:280px;
+    width:calc(100% - 280px);
+    padding:35px;
+}
+
+.header{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    margin-bottom:30px;
+}
+
+.header h1{
+    font-size:34px;
+    font-weight:700;
+}
+
+.header p{
+    color:#6b7280;
+    margin-top:8px;
+}
+
+.kpis{
+    display:grid;
+    grid-template-columns:repeat(4,1fr);
+    gap:20px;
+    margin-bottom:30px;
+}
+
+.card{
+    background:white;
+    padding:25px;
+    border-radius:22px;
+    box-shadow:0 10px 30px rgba(0,0,0,0.06);
+    position:relative;
+    overflow:hidden;
+}
+
+.card::before{
+    content:'';
+    position:absolute;
+    width:100px;
+    height:100px;
+    background:rgba(99,102,241,0.08);
+    border-radius:50%;
+    top:-30px;
+    right:-30px;
+}
+
+.card h4{
+    color:#6b7280;
+    margin-bottom:15px;
+    font-size:15px;
+}
+
+.card h2{
+    font-size:32px;
+    color:#111827;
+}
+
+.charts{
+    display:grid;
+    grid-template-columns:repeat(2,1fr);
+    gap:25px;
+}
+
+.chart-box{
+    background:white;
+    border-radius:24px;
+    padding:20px;
+    box-shadow:0 10px 30px rgba(0,0,0,0.06);
+}
+
+.chart-title{
+    font-size:18px;
+    font-weight:600;
+    margin-bottom:15px;
+}
+
+.chart{
+    width:100%;
+    height:420px;
+}
+
+.footer-note{
+    margin-top:30px;
+    background:white;
+    padding:20px;
+    border-radius:18px;
+    box-shadow:0 10px 25px rgba(0,0,0,0.05);
+    color:#4b5563;
+}
+
+@media(max-width:1200px){
+    .kpis{
+        grid-template-columns:repeat(2,1fr);
+    }
+
+    .charts{
+        grid-template-columns:1fr;
+    }
+}
+
+@media(max-width:850px){
+    .sidebar{
+        position:relative;
+        width:100%;
+        height:auto;
+    }
+
+    .wrapper{
+        flex-direction:column;
+    }
+
+    .main{
+        margin-left:0;
+        width:100%;
+    }
+
+    .kpis{
+        grid-template-columns:1fr;
+    }
+}
+
+</style>
+</head>
+
+<body>
+
+<div class="wrapper">
+
+<div class="sidebar">
+
+<div class="logo">Edu<span>Vision</span></div>
+
+<h3>Dashboard Filters</h3>
+
+<div class="filter-group">
+<label>Academic Year</label>
+<select id="yearFilter">
+<option value="All">All</option>
+</select>
+</div>
+
+<div class="filter-group">
+<label>Faculty</label>
+<select id="facultyFilter">
+<option value="All">All</option>
+</select>
+</div>
+
+</div>
+
+<div class="main">
+
+<div class="header">
+<div>
+<h1>University Analytics Dashboard</h1>
+<p>Modern academic insights & student analytics platform</p>
+</div>
+</div>
+
+<div class="kpis">
+
+<div class="card">
+<h4>Total Students</h4>
+<h2 id="totalStudents">0</h2>
+</div>
+
+<div class="card">
+<h4>Total Revenue</h4>
+<h2 id="totalFees">0</h2>
+</div>
+
+<div class="card">
+<h4>Total Faculties</h4>
+<h2 id="numFaculties">0</h2>
+</div>
+
+<div class="card">
+<h4>Academic Doctors</h4>
+<h2 id="numDoctors">0</h2>
+</div>
+
+</div>
+
+<div class="charts">
+
+<div class="chart-box">
+<div class="chart-title">Students by Faculty</div>
+<div id="facultyBarChart" class="chart"></div>
+</div>
+
+<div class="chart-box">
+<div class="chart-title">Enrollment Trend</div>
+<div id="lineChart" class="chart"></div>
+</div>
+
+<div class="chart-box">
+<div class="chart-title">Major Distribution</div>
+<div id="majorPieChart" class="chart"></div>
+</div>
+
+<div class="chart-box">
+<div class="chart-title">Doctor Salary Analytics</div>
+<div id="salaryChart" class="chart"></div>
+</div>
+
+</div>
+
+<div class="footer-note">
+Strong enrollment growth can indicate high-performing faculties and increasing student engagement across majors.
+</div>
+
+</div>
+
+</div>
+
+<script>
+
+let data = [];
+let charts = {};
+let totalUniqueDoctors = 0;
+
+const yearFilter = document.getElementById("yearFilter");
+const facultyFilter = document.getElementById("facultyFilter");
+
+async function loadData(){
+
+    const res = await fetch("university_students_dataset.xlsx");
+    const buf = await res.arrayBuffer();
+
+    const wb = XLSX.read(buf,{type:"array"});
+    const sheet = wb.Sheets[wb.SheetNames[0]];
+
+    data = XLSX.utils.sheet_to_json(sheet);
+
+    const doctors = data
+        .map(d => (d["Major Doctor"] || "").toString().trim())
+        .filter(Boolean);
+
+    totalUniqueDoctors = [...new Set(doctors)].length;
+
+    fillFilters();
+    updateDashboard();
+}
+
+function fillFilters(){
+
+    const years = [...new Set(data.map(d => d.Year))].sort();
+    const faculties = [...new Set(data.map(d => d.Faculty))].sort();
+
+    years.forEach(y=>{
+        yearFilter.innerHTML += `<option value="${y}">${y}</option>`;
+    });
+
+    faculties.forEach(f=>{
+        facultyFilter.innerHTML += `<option value="${f}">${f}</option>`;
+    });
+}
+
+function updateDashboard(){
+
+    let filtered = data;
+
+    if(yearFilter.value !== "All"){
+        filtered = filtered.filter(d => d.Year == yearFilter.value);
+    }
+
+    if(facultyFilter.value !== "All"){
+        filtered = filtered.filter(d => d.Faculty === facultyFilter.value);
+    }
+
+    document.getElementById("totalStudents").innerText = filtered.length;
+
+    document.getElementById("totalFees").innerText =
+        "$" + filtered.reduce((s,d)=>s+(d.Fees||0),0).toLocaleString();
+
+    document.getElementById("numFaculties").innerText =
+        [...new Set(filtered.map(d=>d.Faculty))].length;
+
+    document.getElementById("numDoctors").innerText = totalUniqueDoctors;
+
+    Object.values(charts).forEach(c => c.dispose());
+    charts = {};
+
+    facultyChart(filtered);
+    lineChart(filtered);
+    pieChart(filtered);
+    salaryChart(filtered);
+}
+
+function facultyChart(filtered){
+
+    const count = {};
+
+    filtered.forEach(d=>{
+        count[d.Faculty] = (count[d.Faculty] || 0) + 1;
+    });
+
+    const chartData = Object.entries(count)
+        .map(([k,v])=>({category:k,value:v}));
+
+    const root = am5.Root.new("facultyBarChart");
+
+    root.setThemes([am5themes_Animated.new(root)]);
+
+    const chart = root.container.children.push(
+        am5xy.XYChart.new(root,{})
+    );
+
+    const xAxis = chart.xAxes.push(
+        am5xy.CategoryAxis.new(root,{
+            categoryField:"category",
+            renderer:am5xy.AxisRendererX.new(root,{})
+        })
+    );
+
+    const yAxis = chart.yAxes.push(
+        am5xy.ValueAxis.new(root,{
+            renderer:am5xy.AxisRendererY.new(root,{})
+        })
+    );
+
+    const series = chart.series.push(
+        am5xy.ColumnSeries.new(root,{
+            xAxis,
+            yAxis,
+            categoryXField:"category",
+            valueYField:"value"
+        })
+    );
+
+    series.columns.template.setAll({
+        cornerRadiusTL:15,
+        cornerRadiusTR:15,
+        fill:am5.color("#6366f1")
+    });
+
+    xAxis.data.setAll(chartData);
+    series.data.setAll(chartData);
+
+    charts.faculty = root;
+}
+
+function lineChart(filtered){
+
+    const count = {};
+
+    filtered.forEach(d=>{
+        count[d.Year] = (count[d.Year] || 0) + 1;
+    });
+
+    const chartData = Object.entries(count)
+        .sort((a,b)=>a[0]-b[0])
+        .map(([k,v])=>({year:k,value:v}));
+
+    const root = am5.Root.new("lineChart");
+
+    root.setThemes([am5themes_Animated.new(root)]);
+
+    const chart = root.container.children.push(
+        am5xy.XYChart.new(root,{})
+    );
+
+    const xAxis = chart.xAxes.push(
+        am5xy.CategoryAxis.new(root,{
+            categoryField:"year",
+            renderer:am5xy.AxisRendererX.new(root,{})
+        })
+    );
+
+    const yAxis = chart.yAxes.push(
+        am5xy.ValueAxis.new(root,{
+            renderer:am5xy.AxisRendererY.new(root,{})
+        })
+    );
+
+    const series = chart.series.push(
+        am5xy.LineSeries.new(root,{
+            xAxis,
+            yAxis,
+            categoryXField:"year",
+            valueYField:"value",
+            stroke:am5.color("#8b5cf6"),
+            strokeWidth:5
+        })
+    );
+
+    series.fills.template.setAll({
+        visible:true,
+        fillOpacity:0.15
+    });
+
+    xAxis.data.setAll(chartData);
+    series.data.setAll(chartData);
+
+    charts.line = root;
+}
+
+function pieChart(filtered){
+
+    const count = {};
+
+    filtered.forEach(d=>{
+        const major = d["Major"] || "Unknown";
+        count[major] = (count[major] || 0) + 1;
+    });
+
+    const chartData = Object.entries(count)
+        .map(([k,v])=>({category:k,value:v}));
+
+    const root = am5.Root.new("majorPieChart");
+
+    root.setThemes([am5themes_Animated.new(root)]);
+
+    const chart = root.container.children.push(
+        am5percent.PieChart.new(root,{})
+    );
+
+    const series = chart.series.push(
+        am5percent.PieSeries.new(root,{
+            valueField:"value",
+            categoryField:"category"
+        })
+    );
+
+    series.slices.template.setAll({
+        cornerRadius:12
+    });
+
+    series.data.setAll(chartData);
+
+    charts.pie = root;
+}
+
+function salaryChart(filtered){
+
+    const stats = {};
+
+    filtered.forEach(d=>{
+
+        const major = d["Major"];
+        const doctor = d["Major Doctor"];
+
+        if(!major || !doctor) return;
+
+        if(!stats[major]){
+            stats[major] = {
+                doctor:doctor,
+                totalFees:0
+            };
+        }
+
+        stats[major].totalFees += (d.Fees || 0);
+    });
+
+    let chartData = Object.values(stats)
+        .map(s=>({
+            doctor:s.doctor,
+            salary:Math.round(0.005*s.totalFees)
+        }));
+
+    const root = am5.Root.new("salaryChart");
+
+    root.setThemes([am5themes_Animated.new(root)]);
+
+    const chart = root.container.children.push(
+        am5xy.XYChart.new(root,{})
+    );
+
+    const yAxis = chart.yAxes.push(
+        am5xy.ValueAxis.new(root,{
+            renderer:am5xy.AxisRendererY.new(root,{})
+        })
+    );
+
+    const xAxis = chart.xAxes.push(
+        am5xy.CategoryAxis.new(root,{
+            categoryField:"doctor",
+            renderer:am5xy.AxisRendererX.new(root,{})
+        })
+    );
+
+    xAxis.get("renderer").labels.template.setAll({
+        rotation:-45,
+        centerY:am5.p100,
+        centerX:am5.p100
+    });
+
+    const series = chart.series.push(
+        am5xy.ColumnSeries.new(root,{
+            xAxis,
+            yAxis,
+            categoryXField:"doctor",
+            valueYField:"salary"
+        })
+    );
+
+    series.columns.template.setAll({
+        cornerRadiusTL:14,
+        cornerRadiusTR:14,
+        fill:am5.color("#ec4899")
+    });
+
+    xAxis.data.setAll(chartData);
+    series.data.setAll(chartData);
+
+    charts.salary = root;
+}
+
+yearFilter.onchange = updateDashboard;
+facultyFilter.onchange = updateDashboard;
+
+loadData();
+
+</script>
+
+</body>
+</html>

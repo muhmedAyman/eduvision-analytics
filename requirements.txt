@@ -1,0 +1,10 @@
+# requirements.txt
+
+This project runs fully in the browser using CDN libraries.
+
+No Python packages are required.
+
+External Libraries Used:
+
+* amCharts 5
+* XLSX.js
