@@ -68,6 +68,6 @@ index.html
 
 ## Author
 
-Yousuf Waleed
+Mohamed Ayman
 
 Computer Science Student | Data Analytics & Dashboard Development
